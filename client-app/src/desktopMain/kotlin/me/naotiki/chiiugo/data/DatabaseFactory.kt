@@ -1,4 +1,4 @@
-package chiiugo.app.data
+package me.naotiki.chiiugo.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.Clock

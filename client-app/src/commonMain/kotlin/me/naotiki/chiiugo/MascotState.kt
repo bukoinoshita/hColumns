@@ -1,35 +1,18 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
-import Event
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.WindowPosition
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-sealed interface MascotEventType {
-    //なにもないよ
-    object None : MascotEventType
-    object Run : MascotEventType
-    object Gaming : MascotEventType
-
-    //転ぶ
-    object Fall : MascotEventType
-
-    //爆発
-    object Explosion : MascotEventType
-
-    object DVD : MascotEventType
-
-    object FlyingSUC : MascotEventType
-
-}
+val colorList =
+    listOf(0xFFFFFF00, 0xFF00FF00, 0xFFFF0000, 0xFF0000FF, 0xFF7DEBEB, 0xFFFF9B00, 0xFF800080, 0xFFFF1493)
 
 enum class Behaviours(val behaviourFunc: BehaviourFunc) {
     FallDown({
@@ -40,10 +23,10 @@ enum class Behaviours(val behaviourFunc: BehaviourFunc) {
         coroutineScope {
             val aho = launch {
                 while (true) {
-                    var random: androidx.compose.ui.graphics.Color
+                    var random: Color
                     do {
                         random = Color(colorList.random())
-                    }while(colorState == random)
+                    } while (colorState == random)
                     color.animateTo(random, tween(160, easing = EaseInBack))
                 }
             }
@@ -76,44 +59,14 @@ val defaultBehaviour: BehaviourFunc = {
 }
 typealias BehaviourFunc = suspend MascotState.() -> Unit
 
-class MascotState(private val screenSize: ScreenSize) {
+class MascotState(private val screenSize: AreaSize) {
     private var behaviourFunc: BehaviourFunc? = null
     private var behaviourJob: Job? = null
 
     //Composition対応Coroutineスコープ内で実行
     suspend fun loop() {
         coroutineScope {
-            server.onEventReceive { e, _ ->
-                println("Event Receive:$e")
-                when (e) {
-                    is Event.FailedBuild -> {
-                        changeBehaviour {
-                            gifName = "boom.gif"
-                            say("ビルド ${e.buildId} 失敗！", 5000, true)?.join()
-                        }
-                    }
 
-                    is Event.OpenProject -> {
-                        say("プロジェクト ${e.projectName} を開きました！", 5000, true)
-                    }
-
-                    is Event.StartBuild -> {
-                        say("ビルド ${e.buildId} を実行中", 5000, true)
-                    }
-
-                    is Event.SuccessBuild -> {
-                        say("ビルド ${e.buildId} 成功！", 5000, true)
-                    }
-
-                    is Event.Typed -> {
-                        this@coroutineScope.launch {
-                            feed(e.char)
-                        }
-                    }
-
-                    else -> {}
-                }
-            }
             while (true) {
                 gifName = "SUC.gif"
                 color.snapTo(Color.White)
@@ -155,9 +108,9 @@ class MascotState(private val screenSize: ScreenSize) {
         movementJob?.cancel()
     }
 
-    suspend fun restartMovement(position: WindowPosition.Absolute?) {
+    suspend fun restartMovement(position: AreaPosition?) {
         if (position != null) {
-            animatedWindowPosition.snapTo(position)
+            animatedAreaPosition.snapTo(position)
         }
         lockMovement = false
     }
@@ -168,33 +121,33 @@ class MascotState(private val screenSize: ScreenSize) {
         behaviourJob?.cancel()
     }
 
-    private fun randomWindowPos(): WindowPosition.Absolute {
+    private fun randomAreaPos(): AreaPosition {
         val x =
             screenSize.widthDp.value * 1.5f * ConfigManager.conf.areaOffset.first + (Random.nextFloat() * screenSize.widthDp.value * ConfigManager.conf.areaSize.first)
         val y =
             screenSize.heightDp.value * 1.5f * ConfigManager.conf.areaOffset.second + (Random.nextFloat() * screenSize.heightDp.value * ConfigManager.conf.areaSize.second)
-        return WindowPosition(x.dp, y.dp)
+        return AreaPosition(x.dp, y.dp)
     }
 
-    suspend fun randomWalk(millis: Int = 5000) = walk(randomWindowPos(), millis)
+    suspend fun randomWalk(millis: Int = 5000) = walk(randomAreaPos(), millis)
 
     var gifName by mutableStateOf("SUC.gif")
     val color = Animatable(Color.White/*初期の色*/)
     val colorState by color.asState()
-    private var animatedWindowPosition =
-        Animatable( randomWindowPos(),WindowPositionToVector)
-    val windowsPosState by animatedWindowPosition.asState()
+    private var animatedAreaPosition =
+        Animatable(randomAreaPos(), AreaPosition.converter)
+    val areaPosState by animatedAreaPosition.asState()
     var movementJob: Job? = null
-    suspend fun walk(windowPosition: WindowPosition.Absolute, millis: Int) {
+    suspend fun walk(areaPosition: AreaPosition, millis: Int) {
 
-        gifName = if (windowPosition.x.value > windowsPosState.x.value) {
-            if (windowPosition.y.value >= windowsPosState.y.value) {
+        gifName = if (areaPosition.x.value > areaPosState.x.value) {
+            if (areaPosition.y.value >= areaPosState.y.value) {
                 "downright.gif"
             } else {
                 "upright.gif"
             }
         } else {
-            if (windowPosition.y.value > windowsPosState.y.value) {
+            if (areaPosition.y.value > areaPosState.y.value) {
                 "downleft.gif"
             } else {
                 "upleft.gif"
@@ -206,8 +159,8 @@ class MascotState(private val screenSize: ScreenSize) {
         }
         coroutineScope {
             movementJob = launch {
-                animatedWindowPosition.animateTo(
-                    windowPosition,
+                animatedAreaPosition.animateTo(
+                    areaPosition,
                     tween(
                         millis, easing = EaseInOut
                     )
@@ -237,7 +190,7 @@ class MascotState(private val screenSize: ScreenSize) {
 }
 
 @Composable
-fun rememberMascotState(screenSize: ScreenSize): MascotState {
+fun rememberMascotState(screenSize: AreaSize): MascotState {
     return remember(screenSize) { MascotState(screenSize) }
 }
 

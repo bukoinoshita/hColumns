@@ -1,4 +1,4 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
 import Event
 import SocketProtocol
@@ -20,9 +20,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Window
-import chiiugo.app.data.DailyStatistic
-import chiiugo.app.data.DailyStatistics
-import chiiugo.app.data.dbQuery
+import me.naotiki.chiiugo.data.DailyStatistic
+import me.naotiki.chiiugo.data.DailyStatistics
+import me.naotiki.chiiugo.data.dbQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -271,7 +271,7 @@ fun ControlWindow(visible: Boolean = true, onCloseRequest: () -> Unit, selectedT
 
                                 2 -> {
                                     Text("接続中のクライアント")
-                                    server.serverThreads.forEach {
+                                    me.naotiki.chiiugo.server.serverThreads.forEach {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(it.clientData.toString())
                                             Text(" Port:${it.socket.port}")
@@ -305,7 +305,7 @@ class StatisticsState() {
     private val statisticsDAO = StatisticsDAO()
 
     init {
-        server.onEventReceive { event, id ->
+        me.naotiki.chiiugo.server.onEventReceive { event, id ->
             when (event) {
                 Event.CloseProject -> {
                     val delta = System.currentTimeMillis() - (originEpoch ?: return@onEventReceive)

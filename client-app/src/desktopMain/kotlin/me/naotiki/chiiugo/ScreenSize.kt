@@ -1,4 +1,4 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalDensity
@@ -6,12 +6,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
 
 class ScreenSize(density: Density){
     private val graphicEnv= GraphicsEnvironment.getLocalGraphicsEnvironment()
     var density:Float by mutableStateOf(density.density)
 
-    val screenSizePx = graphicEnv.defaultScreenDevice.defaultConfiguration.bounds
+    private val screenSizePx: Rectangle = graphicEnv.defaultScreenDevice.defaultConfiguration.bounds
     val widthDp by derivedStateOf { screenSizePx.width.toDp() }
     val heightDp by derivedStateOf { screenSizePx.height.toDp() }
     val aspectRatio get() = widthDp/ heightDp
