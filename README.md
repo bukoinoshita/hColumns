@@ -1,4 +1,4 @@
-# ちぃうご
+# budget_sub
 なんかちぃさくてうごいてるやつ
 Kloud ハッカソン #2でチーム「くりすたほしい」が作成
 ## どんなアプリ？
@@ -13,20 +13,20 @@ IntelliJ IDEAやVSCodeなどのコードエディタと連動しながらデス�
 → 一人でも**楽しく**コーディングできる！！！
 
 ## Demo
-https://github.com/naotiki/chiiugo/assets/52840507/72629bf9-c22e-42f1-a508-ed1c09c80669
+https://github.com/naotiki/budget_sub/assets/52840507/72629bf9-c22e-42f1-a508-ed1c09c80669
 ## インストール
 |項目||
 |------|---|
 |対応OS|Windows, Linux, macOS(Experimental)|
 |RAM|ちぃうごを複数出す場合は16GB以上推奨|
 ### 1. ちぃうごクライアントアプリをインストール
-https://github.com/naotiki/chiiugo/releases/latest からちぃうごクライアント最新版をダウンロードする。
+https://github.com/naotiki/budget_sub/releases/latest からちぃうごクライアント最新版をダウンロードする。
 ### 2-1. IntelliJ IDEA Plugin をインストール
-https://plugins.jetbrains.com/plugin/21851-chiiugo からインストール
+https://plugins.jetbrains.com/plugin/21851-budget_sub からインストール
 ※審査があるため最新版がすぐにダウンロードできない場合があります。
 その際はReleasesにZip形式ののURLを貼っておきます。
 ### 2-2. Visual Studio Code Extensionをインストール
-https://marketplace.visualstudio.com/items?itemName=naotiki.chiiugo-vsc からインストール
+https://marketplace.visualstudio.com/items?itemName=naotiki.budget_sub-vsc からインストール
 ### 3. 愛でろ！！！！！！！！
 
 
