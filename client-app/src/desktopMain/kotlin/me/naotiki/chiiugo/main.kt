@@ -1,4 +1,4 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
 import SocketServer
 import androidx.compose.foundation.layout.*
@@ -10,33 +10,39 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
-import chiiugo.app.data.DatabaseFactory
+import client_app.generated.resources.Res
+import client_app.generated.resources.SUCIcon
 import kotlinx.coroutines.launch
+import me.naotiki.chiiugo.data.DatabaseFactory
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import org.jnativehook.GlobalScreen
 import org.jnativehook.NativeHookException
 import org.jnativehook.keyboard.NativeKeyEvent
 import org.jnativehook.keyboard.NativeKeyListener
+import java.awt.GraphicsEnvironment
 import java.util.logging.LogManager
 import kotlin.random.Random
 import kotlin.system.exitProcess
 
 
-val colorList =
-    listOf(0xFFFFFF00, 0xFF00FF00, 0xFFFF0000, 0xFF0000FF, 0xFF7DEBEB, 0xFFFF9B00, 0xFF800080, 0xFFFF1493)
 val server by lazy { SocketServer() }
+private val screenPx =
+    GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration.bounds.run {
+        width to height
+    }
 
 @OptIn(ExperimentalResourceApi::class, ExperimentalComposeUiApi::class)
 fun main() {
-    val graphicsData= ConfigManager.conf.graphics
-    System.setProperty("skiko.renderApi",graphicsData.renderApi)
-    System.setProperty("skiko.fps.enabled",graphicsData.fps.toString())
-    System.setProperty("skiko.vsync.enabled",graphicsData.vsync.toString())
-    System.setProperty("skiko.gpu.priority",graphicsData.gpu.value)
+    val graphicsData = ConfigManager.conf.graphics
+    System.setProperty("skiko.renderApi", graphicsData.renderApi)
+    System.setProperty("skiko.fps.enabled", graphicsData.fps.toString())
+    System.setProperty("skiko.vsync.enabled", graphicsData.vsync.toString())
+    System.setProperty("skiko.gpu.priority", graphicsData.gpu.value)
     //setupGlobalListener()
     application {
         val coroutineScope = rememberCoroutineScope()
@@ -50,14 +56,22 @@ fun main() {
         }
 
         var exitCount by remember { mutableStateOf(0) }
-        val screenSize= rememberScreenSize()
+        val areaSize = rememberAreaSize(with(LocalDensity.current) {
+            screenPx.run {
+                first.toDp() to second.toDp()
+            }
+        })
         //Windowを表示
-        repeat(configState.spawnCount){
-            Mascot(screenSize,configState)
+        repeat(configState.spawnCount) {
+            MascotWrapper(areaSize, configState)
         }
         var controlWindowTab by remember { mutableStateOf<Int?>(null) }
         /*Bitmap Only*/
-        Tray(painterResource("SUCIcon.png")) {
+        Tray(
+            painterResource(
+                Res.drawable.SUCIcon
+            )
+        ) {
             Item("設定") {
                 controlWindowTab = 1
             }
@@ -69,7 +83,7 @@ fun main() {
             }
         }
         val dialogState = rememberDialogState()
-        Dialog({ exitCount = 0 }, dialogState, visible = exitCount != 0, title = "確認", onKeyEvent = {
+        DialogWindow({ exitCount = 0 }, dialogState, visible = exitCount != 0, title = "確認", onKeyEvent = {
             if (it.isCtrlPressed && it.isAltPressed && it.isShiftPressed && it.key == Key.Q) {
                 exitApplication()
             }
@@ -120,7 +134,7 @@ fun setupGlobalListener() {
             exitProcess(-1)
         }
     }
-    GlobalScreen.addNativeKeyListener(object :NativeKeyListener{
+    GlobalScreen.addNativeKeyListener(object : NativeKeyListener {
         override fun nativeKeyTyped(p0: NativeKeyEvent) {
             println(p0.paramString())
         }

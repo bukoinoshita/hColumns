@@ -1,4 +1,4 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.Serializable
@@ -11,12 +11,12 @@ val ConfigJson= Json {
     prettyPrint=true
     encodeDefaults=true
 }
-object ConfigManager {
+actual object ConfigManager {
     const val CONFIG_PATH = "ChiiugoConf.json"
     val configFile  = File(CONFIG_PATH)
     val configAbusolutePath get() =  configFile.absolutePath
     val configStateFlow = MutableStateFlow(loadDataOrDefault())
-    val conf get() = configStateFlow.value
+    actual val conf get() = configStateFlow.value
     fun loadDataOrDefault(): ConfigData {
         return configFile.takeIf { it.exists() }?.readText()?.let {
             ConfigJson.decodeFromString<ConfigData>(it)
@@ -36,24 +36,3 @@ object ConfigManager {
     }
 }
 
-@Serializable
-data class ConfigData(
-    var areaSize: Pair<Float, Float> = 0.8f to 0.8f,
-    var areaOffset: Pair<Float, Float> = 0f to 0f,
-    var alwaysTop: Boolean = true,
-    var imageSize: Float = 175f,
-    var spawnCount: Int = 1,
-    var graphics: GraphicsData = GraphicsData(),
-    var debug: DebugData = DebugData()
-)
-
-@Serializable
-data class DebugData(val enable:Boolean=false)
-
-@Serializable
-data class GraphicsData(
-    val vsync:Boolean=true,
-    val fps:Boolean=false,
-    val renderApi:String="",
-    val gpu:GpuPriority=GpuPriority.Auto
-)

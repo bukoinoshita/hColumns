@@ -1,4 +1,4 @@
-package chiiugo.app
+package me.naotiki.chiiugo
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
